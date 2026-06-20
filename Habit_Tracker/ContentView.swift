@@ -6,19 +6,32 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query private var habits: [Habit]
+
+    @State private var hasSeededSampleData = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            HabitListView()
         }
-        .padding()
+        .onAppear {
+            seedSampleDataIfNeeded()
+        }
+    }
+
+    /// Inserts sample data on first launch (when the database is empty).
+    private func seedSampleDataIfNeeded() {
+        guard !hasSeededSampleData, habits.isEmpty else { return }
+        hasSeededSampleData = true
+        SampleDataProvider.insertSampleData(into: modelContext)
     }
 }
 
 #Preview {
     ContentView()
+        .modelContainer(previewContainer)
 }
